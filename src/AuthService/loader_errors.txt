@@ -1,0 +1,22 @@
+=== ReflectionTypeLoadException Loader Exceptions ===
+Loader Exception: Could not load type 'Microsoft.OpenApi.Any.IOpenApiAny' from assembly 'Microsoft.OpenApi, Version=2.7.5.0, Culture=neutral, PublicKeyToken=3f5743946376f042'.
+Loader Exception: Could not load type 'Microsoft.OpenApi.Models.OpenApiDiscriminator' from assembly 'Microsoft.OpenApi, Version=2.7.5.0, Culture=neutral, PublicKeyToken=3f5743946376f042'.
+Loader Exception: Could not load type 'Microsoft.OpenApi.Models.OpenApiExternalDocs' from assembly 'Microsoft.OpenApi, Version=2.7.5.0, Culture=neutral, PublicKeyToken=3f5743946376f042'.
+Loader Exception: Could not load type 'Microsoft.OpenApi.Models.OpenApiReference' from assembly 'Microsoft.OpenApi, Version=2.7.5.0, Culture=neutral, PublicKeyToken=3f5743946376f042'.
+Loader Exception: Could not load type 'Microsoft.OpenApi.Models.OpenApiSchema' from assembly 'Microsoft.OpenApi, Version=2.7.5.0, Culture=neutral, PublicKeyToken=3f5743946376f042'.
+Loader Exception: Could not load type 'Microsoft.OpenApi.Models.OpenApiTag' from assembly 'Microsoft.OpenApi, Version=2.7.5.0, Culture=neutral, PublicKeyToken=3f5743946376f042'.
+Loader Exception: Could not load type 'Microsoft.OpenApi.Models.OpenApiXml' from assembly 'Microsoft.OpenApi, Version=2.7.5.0, Culture=neutral, PublicKeyToken=3f5743946376f042'.
+Loader Exception: Could not load type 'Microsoft.OpenApi.Models.OpenApiDocument' from assembly 'Microsoft.OpenApi, Version=2.7.5.0, Culture=neutral, PublicKeyToken=3f5743946376f042'.
+Loader Exception: Could not load type 'Microsoft.OpenApi.Models.OpenApiPathItem' from assembly 'Microsoft.OpenApi, Version=2.7.5.0, Culture=neutral, PublicKeyToken=3f5743946376f042'.
+Loader Exception: Could not load type 'Microsoft.OpenApi.Models.OpenApiRequestBody' from assembly 'Microsoft.OpenApi, Version=2.7.5.0, Culture=neutral, PublicKeyToken=3f5743946376f042'.
+Loader Exception: Could not load type 'Microsoft.OpenApi.Models.OpenApiRequestBody' from assembly 'Microsoft.OpenApi, Version=2.7.5.0, Culture=neutral, PublicKeyToken=3f5743946376f042'.
+Loader Exception: Could not load type 'Microsoft.OpenApi.Models.OpenApiDocument' from assembly 'Microsoft.OpenApi, Version=2.7.5.0, Culture=neutral, PublicKeyToken=3f5743946376f042'.
+Loader Exception: Could not load type 'Microsoft.OpenApi.Models.OpenApiPaths' from assembly 'Microsoft.OpenApi, Version=2.7.5.0, Culture=neutral, PublicKeyToken=3f5743946376f042'.
+Loader Exception: Could not load type 'Microsoft.OpenApi.Models.OpenApiOperation' from assembly 'Microsoft.OpenApi, Version=2.7.5.0, Culture=neutral, PublicKeyToken=3f5743946376f042'.
+Loader Exception: Could not load type 'Microsoft.OpenApi.Models.OperationType' from assembly 'Microsoft.OpenApi, Version=2.7.5.0, Culture=neutral, PublicKeyToken=3f5743946376f042'.
+Loader Exception: Could not load type 'Microsoft.OpenApi.Models.OpenApiParameter' from assembly 'Microsoft.OpenApi, Version=2.7.5.0, Culture=neutral, PublicKeyToken=3f5743946376f042'.
+Loader Exception: Could not load type 'Microsoft.OpenApi.Models.OpenApiRequestBody' from assembly 'Microsoft.OpenApi, Version=2.7.5.0, Culture=neutral, PublicKeyToken=3f5743946376f042'.
+Loader Exception: Could not load type 'Microsoft.OpenApi.Models.OpenApiResponse' from assembly 'Microsoft.OpenApi, Version=2.7.5.0, Culture=neutral, PublicKeyToken=3f5743946376f042'.
+Loader Exception: Could not load type 'Microsoft.OpenApi.Models.OpenApiResponses' from assembly 'Microsoft.OpenApi, Version=2.7.5.0, Culture=neutral, PublicKeyToken=3f5743946376f042'.
+Loader Exception: Could not load type 'Microsoft.OpenApi.Models.OpenApiSchema' from assembly 'Microsoft.OpenApi, Version=2.7.5.0, Culture=neutral, PublicKeyToken=3f5743946376f042'.
+Loader Exception: Could not load type 'Microsoft.OpenApi.Models.OpenApiDocument' from assembly 'Microsoft.OpenApi, Version=2.7.5.0, Culture=neutral, PublicKeyToken=3f5743946376f042'.
