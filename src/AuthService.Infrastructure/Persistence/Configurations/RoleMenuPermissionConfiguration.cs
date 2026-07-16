@@ -16,9 +16,9 @@ public class RoleMenuPermissionConfiguration : IEntityTypeConfiguration<RoleMenu
             .OnDelete(DeleteBehavior.Cascade);
 
         builder.HasOne(rmp => rmp.Menu)
-            .WithMany()
+            .WithMany(m => m.RoleMenuPermissions)
             .HasForeignKey(rmp => rmp.MenuId)
-            .OnDelete(DeleteBehavior.Cascade);
+            .OnDelete(DeleteBehavior.Restrict);
 
         builder.Property(rmp => rmp.CreatedBy)
             .IsRequired()

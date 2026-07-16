@@ -35,12 +35,47 @@ builder.Services.AddControllers(options =>
 
 builder.Services.AddValidatorsFromAssembly(typeof(Program).Assembly);
 
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<Microsoft.AspNetCore.Authorization.IAuthorizationHandler, AuthService.Authorization.MenuPermissionHandler>();
+builder.Services.AddAuthentication("GatewayAuth")
+    .AddCookie("GatewayAuth", options =>
+    {
+        options.Events.OnRedirectToAccessDenied = context =>
+        {
+            context.Response.StatusCode = Microsoft.AspNetCore.Http.StatusCodes.Status403Forbidden;
+            return System.Threading.Tasks.Task.CompletedTask;
+        };
+        options.Events.OnRedirectToLogin = context =>
+        {
+            context.Response.StatusCode = Microsoft.AspNetCore.Http.StatusCodes.Status401Unauthorized;
+            return System.Threading.Tasks.Task.CompletedTask;
+        };
+    }); // Minimal configuration to satisfy [Authorize]
+
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("RequireMenuPermission", policy => 
+    {
+        policy.Requirements.Add(new AuthService.Authorization.MenuPermissionRequirement());
+    });
+});
+
 // --- Swagger ---
 if (builder.Environment.IsDevelopment())
 {
     builder.Services.AddEndpointsApiExplorer();
     builder.Services.AddSwaggerGen();
 }
+
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowAll", policy =>
+    {
+        policy.AllowAnyOrigin()
+              .AllowAnyMethod()
+              .AllowAnyHeader();
+    });
+});
 
 var app = builder.Build();
 
@@ -59,7 +94,35 @@ using (var scope = app.Services.CreateScope())
     }
 }
 
+app.UseCors("AllowAll");
 app.UseMiddleware<ExceptionHandlingMiddleware>();
+
+app.Use(async (context, next) =>
+{
+    var userIdHeader = context.Request.Headers["X-User-Id"].FirstOrDefault();
+    if (!string.IsNullOrEmpty(userIdHeader))
+    {
+        var claims = new System.Collections.Generic.List<System.Security.Claims.Claim> 
+        { 
+            new System.Security.Claims.Claim(System.Security.Claims.ClaimTypes.NameIdentifier, userIdHeader),
+            new System.Security.Claims.Claim("sub", userIdHeader)
+        };
+        
+        var roleHeader = context.Request.Headers["X-User-Role"].FirstOrDefault();
+        if (!string.IsNullOrEmpty(roleHeader))
+        {
+            claims.Add(new System.Security.Claims.Claim(System.Security.Claims.ClaimTypes.Role, roleHeader));
+            claims.Add(new System.Security.Claims.Claim("role", roleHeader));
+        }
+        
+        var identity = new System.Security.Claims.ClaimsIdentity(claims, "GatewayAuth");
+        context.User = new System.Security.Claims.ClaimsPrincipal(identity);
+    }
+    await next();
+});
+
+app.UseAuthentication();
+app.UseAuthorization();
 
 if (app.Environment.IsDevelopment())
 {

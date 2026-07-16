@@ -16,9 +16,9 @@ public class UserMenuPermissionConfiguration : IEntityTypeConfiguration<UserMenu
             .OnDelete(DeleteBehavior.Cascade);
 
         builder.HasOne(ump => ump.Menu)
-            .WithMany()
+            .WithMany(m => m.UserMenuPermissions)
             .HasForeignKey(ump => ump.MenuId)
-            .OnDelete(DeleteBehavior.Cascade);
+            .OnDelete(DeleteBehavior.Restrict);
 
         builder.Property(ump => ump.CreatedBy)
             .IsRequired()

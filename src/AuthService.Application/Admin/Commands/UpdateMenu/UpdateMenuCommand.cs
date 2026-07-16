@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace AuthService.Application.Admin.Commands.UpdateMenu;
 
-public record UpdateMenuCommand(Guid Id, string Name, string Path, string CurrentUserId) : IRequest<bool>;
+public record UpdateMenuCommand(Guid Id, string Name, string Path, string? Icon, string? Description, int Order, Guid? ParentId, string CurrentUserId) : IRequest<bool>;
 
 public class UpdateMenuCommandHandler : IRequestHandler<UpdateMenuCommand, bool>
 {
@@ -30,6 +30,10 @@ public class UpdateMenuCommandHandler : IRequestHandler<UpdateMenuCommand, bool>
 
         menu.Name = request.Name;
         menu.Path = request.Path;
+        menu.Icon = request.Icon;
+        menu.Description = request.Description;
+        menu.Order = request.Order;
+        menu.ParentId = request.ParentId;
         menu.UpdatedBy = request.CurrentUserId;
         menu.UpdatedAt = DateTime.UtcNow;
 

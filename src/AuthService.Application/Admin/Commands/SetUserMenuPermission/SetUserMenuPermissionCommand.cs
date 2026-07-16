@@ -12,11 +12,10 @@ public record SetUserMenuPermissionCommand(
     Guid UserId,
     Guid MenuId,
     bool CanRead,
-    bool CanWrite,
-    bool CanGetById,
-    bool CanGetAll,
+    bool CanCreate,
     bool CanUpdate,
     bool CanDelete,
+    bool CanGivePermission,
     string CurrentUserId
 ) : IRequest<bool>;
 
@@ -41,11 +40,10 @@ public class SetUserMenuPermissionCommandHandler : IRequestHandler<SetUserMenuPe
                 UserId = request.UserId,
                 MenuId = request.MenuId,
                 CanRead = request.CanRead,
-                CanWrite = request.CanWrite,
-                CanGetById = request.CanGetById,
-                CanGetAll = request.CanGetAll,
+                CanCreate = request.CanCreate,
                 CanUpdate = request.CanUpdate,
                 CanDelete = request.CanDelete,
+                CanGivePermission = request.CanGivePermission,
                 CreatedBy = request.CurrentUserId,
                 CreatedAt = DateTime.UtcNow,
                 RowStatus = true,
@@ -56,11 +54,10 @@ public class SetUserMenuPermissionCommandHandler : IRequestHandler<SetUserMenuPe
         else
         {
             permission.CanRead = request.CanRead;
-            permission.CanWrite = request.CanWrite;
-            permission.CanGetById = request.CanGetById;
-            permission.CanGetAll = request.CanGetAll;
+            permission.CanCreate = request.CanCreate;
             permission.CanUpdate = request.CanUpdate;
             permission.CanDelete = request.CanDelete;
+            permission.CanGivePermission = request.CanGivePermission;
             permission.UpdatedBy = request.CurrentUserId;
             permission.UpdatedAt = DateTime.UtcNow;
         }

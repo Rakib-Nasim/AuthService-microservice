@@ -66,13 +66,13 @@ public class LoginCommandHandler : IRequestHandler<LoginCommand, AuthResponse?>
             .ToListAsync(cancellationToken);
 
         // Group role permissions by Menu ID and aggregate flags (Logical OR)
-        var menuPermissionsMap = new Dictionary<Guid, (string MenuName, bool Read, bool Write, bool GetById, bool GetAll, bool Update, bool Delete)>();
+        var menuPermissionsMap = new Dictionary<Guid, (string MenuName, bool Read, bool Create, bool Update, bool Delete, bool GivePermission)>();
 
         foreach (var rp in rolePermissions)
         {
             if (!menuPermissionsMap.ContainsKey(rp.MenuId))
             {
-                menuPermissionsMap[rp.MenuId] = (rp.Menu.Name, rp.CanRead, rp.CanWrite, rp.CanGetById, rp.CanGetAll, rp.CanUpdate, rp.CanDelete);
+                menuPermissionsMap[rp.MenuId] = (rp.Menu.Name, rp.CanRead, rp.CanCreate, rp.CanUpdate, rp.CanDelete, rp.CanGivePermission);
             }
             else
             {
@@ -80,11 +80,10 @@ public class LoginCommandHandler : IRequestHandler<LoginCommand, AuthResponse?>
                 menuPermissionsMap[rp.MenuId] = (
                     existing.MenuName,
                     existing.Read || rp.CanRead,
-                    existing.Write || rp.CanWrite,
-                    existing.GetById || rp.CanGetById,
-                    existing.GetAll || rp.CanGetAll,
+                    existing.Create || rp.CanCreate,
                     existing.Update || rp.CanUpdate,
-                    existing.Delete || rp.CanDelete
+                    existing.Delete || rp.CanDelete,
+                    existing.GivePermission || rp.CanGivePermission
                 );
             }
         }
@@ -95,11 +94,10 @@ public class LoginCommandHandler : IRequestHandler<LoginCommand, AuthResponse?>
             menuPermissionsMap[overridePermission.MenuId] = (
                 overridePermission.Menu.Name,
                 overridePermission.CanRead,
-                overridePermission.CanWrite,
-                overridePermission.CanGetById,
-                overridePermission.CanGetAll,
+                overridePermission.CanCreate,
                 overridePermission.CanUpdate,
-                overridePermission.CanDelete
+                overridePermission.CanDelete,
+                overridePermission.CanGivePermission
             );
         }
 
@@ -108,12 +106,11 @@ public class LoginCommandHandler : IRequestHandler<LoginCommand, AuthResponse?>
         foreach (var kvp in menuPermissionsMap.Values)
         {
             var menuName = kvp.MenuName;
-            if (kvp.Read)    permissionClaims.Add($"{menuName}.Read");
-            if (kvp.Write)   permissionClaims.Add($"{menuName}.Write");
-            if (kvp.GetById) permissionClaims.Add($"{menuName}.GetById");
-            if (kvp.GetAll)  permissionClaims.Add($"{menuName}.GetAll");
-            if (kvp.Update)  permissionClaims.Add($"{menuName}.Update");
-            if (kvp.Delete)  permissionClaims.Add($"{menuName}.Delete");
+            if (kvp.Read) permissionClaims.Add($"{menuName}:Read");
+            if (kvp.Create) permissionClaims.Add($"{menuName}:Create");
+            if (kvp.Update) permissionClaims.Add($"{menuName}:Update");
+            if (kvp.Delete) permissionClaims.Add($"{menuName}:Delete");
+            if (kvp.GivePermission) permissionClaims.Add($"{menuName}:GivePermission");
         }
 
         // 6. Generate access and refresh tokens

@@ -7,7 +7,7 @@ using MediatR;
 
 namespace AuthService.Application.Admin.Commands.CreateMenu;
 
-public record CreateMenuCommand(string Name, string Path, string CurrentUserId) : IRequest<Guid>;
+public record CreateMenuCommand(string Name, string Path, string? Icon, string? Description, int Order, Guid? ParentId, string CurrentUserId) : IRequest<Guid>;
 
 public class CreateMenuCommandHandler : IRequestHandler<CreateMenuCommand, Guid>
 {
@@ -25,6 +25,10 @@ public class CreateMenuCommandHandler : IRequestHandler<CreateMenuCommand, Guid>
             Id = Guid.NewGuid(),
             Name = request.Name,
             Path = request.Path,
+            Icon = request.Icon,
+            Description = request.Description,
+            Order = request.Order,
+            ParentId = request.ParentId,
             CreatedBy = request.CurrentUserId,
             CreatedAt = DateTime.UtcNow,
             RowStatus = true,

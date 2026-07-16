@@ -6,7 +6,12 @@ using AuthService.Application.Auth.Commands.Register;
 using AuthService.Application.Common.Models;
 using AuthService.Application.DTOs;
 using MediatR;
+using System.Linq;
+using AuthService.Application.Common.Interfaces;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Mvc;
+using AuthService.Application.Auth.Queries.GetAuthorizedModules;
+using Microsoft.AspNetCore.Authorization;
 
 namespace AuthService.Controllers;
 
@@ -15,10 +20,36 @@ namespace AuthService.Controllers;
 public class AuthController : ControllerBase
 {
     private readonly IMediator _mediator;
+    private readonly IApplicationDbContext _context;
 
-    public AuthController(IMediator mediator)
+    public AuthController(IMediator mediator, IApplicationDbContext context)
     {
         _mediator = mediator;
+        _context = context;
+    }
+
+    [Authorize]
+    [HttpGet("navigation")]
+    public async Task<IActionResult> GetNavigation()
+    {
+        var userIdClaim = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value
+            ?? User.FindFirst("sub")?.Value
+            ?? User.FindFirst("uid")?.Value;
+
+        if (string.IsNullOrEmpty(userIdClaim))
+        {
+            return StatusCode(401, new ApiResponse<object>(success: false, message: "Unauthorized: User ID claim missing.", statusCode: 401));
+        }
+
+        if (!Guid.TryParse(userIdClaim, out var userId))
+        {
+            return StatusCode(400, new ApiResponse<object>(success: false, message: $"Invalid User ID format: {userIdClaim}", statusCode: 400));
+        }
+
+        var query = new GetAuthorizedModulesQuery(userId);
+        var modules = await _mediator.Send(query);
+
+        return Ok(new ApiResponse<List<AuthorizedModuleDto>>(modules, message: "Authorized navigation structure retrieved successfully."));
     }
 
     [HttpPost("login")]
@@ -124,6 +155,50 @@ public class AuthController : ControllerBase
             return BadRequest(new ApiResponse<object>(success: false, message: "Could not remove device session.", statusCode: 400));
         }
         return Ok(new ApiResponse<object>(success: true, message: "Active refresh token session has been successfully revoked."));
+    }
+
+    [HttpGet("sessions")]
+    public async Task<IActionResult> GetSessions()
+    {
+        var userIdClaim = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value
+            ?? User.FindFirst("sub")?.Value;
+
+        if (string.IsNullOrEmpty(userIdClaim))
+        {
+            return StatusCode(401, new ApiResponse<object>(success: false, message: "Unauthorized access.", statusCode: 401));
+        }
+
+        var userId = Guid.Parse(userIdClaim);
+        var sessions = await _context.UserPublicKeys
+            .Where(k => k.UserId == userId && k.RowStatus != false)
+            .Select(k => new {
+                k.Id,
+                k.DeviceId,
+                k.UserAgent,
+                k.LastActiveIp,
+                k.CreatedAt,
+                k.ExpiryDate
+            })
+            .ToListAsync();
+
+        return Ok(new ApiResponse<object>(sessions, message: "Active sessions retrieved successfully."));
+    }
+
+    [HttpGet("my-permissions")]
+    public async Task<IActionResult> GetMyPermissions()
+    {
+        var userIdClaim = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value
+            ?? User.FindFirst("sub")?.Value;
+
+        if (string.IsNullOrEmpty(userIdClaim))
+        {
+            return StatusCode(401, new ApiResponse<object>(success: false, message: "Unauthorized access.", statusCode: 401));
+        }
+
+        var query = new AuthService.Application.Auth.Queries.GetMyPermissions.GetMyPermissionsQuery(Guid.Parse(userIdClaim));
+        var permissions = await _mediator.Send(query);
+
+        return Ok(new ApiResponse<object>(permissions, message: "User permissions retrieved successfully."));
     }
 }
 

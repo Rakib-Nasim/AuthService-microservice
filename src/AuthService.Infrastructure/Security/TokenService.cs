@@ -64,7 +64,9 @@ public class TokenService : ITokenService
             new Claim(JwtRegisteredClaimNames.Email, user.Email),
             new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
             // Technique A: Embed client's public key inside claims for stateless verification
-            new Claim("client_public_key", publicKeyXml)
+            new Claim("client_public_key", publicKeyXml),
+            new Claim("device_id", deviceId),
+            new Claim("user_agent", userAgent)
         };
 
         // Add Role claims

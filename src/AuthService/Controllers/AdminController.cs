@@ -26,6 +26,7 @@ namespace AuthService.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Microsoft.AspNetCore.Authorization.Authorize(Policy = "RequireMenuPermission")]
 public class AdminController : ControllerBase
 {
     private readonly IMediator _mediator;
@@ -40,22 +41,13 @@ public class AdminController : ControllerBase
     [HttpGet("roles")]
     public async Task<IActionResult> GetRoles()
     {
-        if (!IsAdmin())
-        {
-            return StatusCode(403, new ApiResponse<object>(success: false, message: "Access Denied: Only Admin role can perform this operation.", statusCode: 403));
-        }
         var roles = await _mediator.Send(new GetRolesQuery());
-        return Ok(new ApiResponse<List<Role>>(roles, message: "Roles retrieved successfully."));
+        return Ok(new ApiResponse<List<RoleDto>>(roles, message: "Roles retrieved successfully."));
     }
 
     [HttpPost("roles")]
     public async Task<IActionResult> CreateRole([FromBody] CreateRoleRequest request)
     {
-        if (!IsAdmin())
-        {
-            return StatusCode(403, new ApiResponse<object>(success: false, message: "Access Denied: Only Admin role can perform this operation.", statusCode: 403));
-        }
-
         var command = new CreateRoleCommand(request.Name, GetCurrentUserId());
         var roleId = await _mediator.Send(command);
         return Ok(new ApiResponse<Guid>(roleId, message: "Role successfully created."));
@@ -64,11 +56,6 @@ public class AdminController : ControllerBase
     [HttpPut("roles/{id:guid}")]
     public async Task<IActionResult> UpdateRole(Guid id, [FromBody] UpdateRoleRequest request)
     {
-        if (!IsAdmin())
-        {
-            return StatusCode(403, new ApiResponse<object>(success: false, message: "Access Denied: Only Admin role can perform this operation.", statusCode: 403));
-        }
-
         var command = new UpdateRoleCommand(id, request.Name, GetCurrentUserId());
         var success = await _mediator.Send(command);
         if (!success)
@@ -81,11 +68,6 @@ public class AdminController : ControllerBase
     [HttpDelete("roles/{id:guid}")]
     public async Task<IActionResult> DeleteRole(Guid id)
     {
-        if (!IsAdmin())
-        {
-            return StatusCode(403, new ApiResponse<object>(success: false, message: "Access Denied: Only Admin role can perform this operation.", statusCode: 403));
-        }
-
         var command = new DeleteRoleCommand(id, GetCurrentUserId());
         var success = await _mediator.Send(command);
         if (!success)
@@ -100,23 +82,14 @@ public class AdminController : ControllerBase
     [HttpGet("menus")]
     public async Task<IActionResult> GetMenus()
     {
-        if (!IsAdmin())
-        {
-            return StatusCode(403, new ApiResponse<object>(success: false, message: "Access Denied: Only Admin role can perform this operation.", statusCode: 403));
-        }
         var menus = await _mediator.Send(new GetMenusQuery());
-        return Ok(new ApiResponse<List<Menu>>(menus, message: "Menus retrieved successfully."));
+        return Ok(new ApiResponse<List<MenuDto>>(menus, message: "Menus retrieved successfully."));
     }
 
     [HttpPost("menus")]
     public async Task<IActionResult> CreateMenu([FromBody] CreateMenuRequest request)
     {
-        if (!IsAdmin())
-        {
-            return StatusCode(403, new ApiResponse<object>(success: false, message: "Access Denied: Only Admin role can perform this operation.", statusCode: 403));
-        }
-
-        var command = new CreateMenuCommand(request.Name, request.Path, GetCurrentUserId());
+        var command = new CreateMenuCommand(request.Name, request.Path, request.Icon, request.Description, request.Order, request.ParentId, GetCurrentUserId());
         var menuId = await _mediator.Send(command);
         return Ok(new ApiResponse<Guid>(menuId, message: "Menu successfully created."));
     }
@@ -124,12 +97,7 @@ public class AdminController : ControllerBase
     [HttpPut("menus/{id:guid}")]
     public async Task<IActionResult> UpdateMenu(Guid id, [FromBody] UpdateMenuRequest request)
     {
-        if (!IsAdmin())
-        {
-            return StatusCode(403, new ApiResponse<object>(success: false, message: "Access Denied: Only Admin role can perform this operation.", statusCode: 403));
-        }
-
-        var command = new UpdateMenuCommand(id, request.Name, request.Path, GetCurrentUserId());
+        var command = new UpdateMenuCommand(id, request.Name, request.Path, request.Icon, request.Description, request.Order, request.ParentId, GetCurrentUserId());
         var success = await _mediator.Send(command);
         if (!success)
         {
@@ -141,11 +109,6 @@ public class AdminController : ControllerBase
     [HttpDelete("menus/{id:guid}")]
     public async Task<IActionResult> DeleteMenu(Guid id)
     {
-        if (!IsAdmin())
-        {
-            return StatusCode(403, new ApiResponse<object>(success: false, message: "Access Denied: Only Admin role can perform this operation.", statusCode: 403));
-        }
-
         var command = new DeleteMenuCommand(id, GetCurrentUserId());
         var success = await _mediator.Send(command);
         if (!success)
@@ -160,10 +123,6 @@ public class AdminController : ControllerBase
     [HttpGet("users")]
     public async Task<IActionResult> GetUsers()
     {
-        if (!IsAdmin())
-        {
-            return StatusCode(403, new ApiResponse<object>(success: false, message: "Access Denied: Only Admin role can perform this operation.", statusCode: 403));
-        }
         var users = await _mediator.Send(new GetUsersQuery());
         return Ok(new ApiResponse<List<UserDto>>(users, message: "Users retrieved successfully."));
     }
@@ -171,11 +130,6 @@ public class AdminController : ControllerBase
     [HttpPut("users/{id:guid}")]
     public async Task<IActionResult> UpdateUser(Guid id, [FromBody] UpdateUserRequest request)
     {
-        if (!IsAdmin())
-        {
-            return StatusCode(403, new ApiResponse<object>(success: false, message: "Access Denied: Only Admin role can perform this operation.", statusCode: 403));
-        }
-
         var command = new UpdateUserCommand(id, request.Username, request.Email, request.PhoneNumber, GetCurrentUserId());
         var success = await _mediator.Send(command);
         if (!success)
@@ -188,11 +142,6 @@ public class AdminController : ControllerBase
     [HttpDelete("users/{id:guid}")]
     public async Task<IActionResult> DeleteUser(Guid id)
     {
-        if (!IsAdmin())
-        {
-            return StatusCode(403, new ApiResponse<object>(success: false, message: "Access Denied: Only Admin role can perform this operation.", statusCode: 403));
-        }
-
         var command = new DeleteUserCommand(id, GetCurrentUserId());
         var success = await _mediator.Send(command);
         if (!success)
@@ -207,20 +156,14 @@ public class AdminController : ControllerBase
     [HttpPost("role-permissions")]
     public async Task<IActionResult> SetRolePermissions([FromBody] SetRolePermissionsRequest request)
     {
-        if (!IsAdmin())
-        {
-            return StatusCode(403, new ApiResponse<object>(success: false, message: "Access Denied: Only Admin role can perform this operation.", statusCode: 403));
-        }
-
         var command = new SetRoleMenuPermissionCommand(
             request.RoleId,
             request.MenuId,
             request.CanRead,
-            request.CanWrite,
-            request.CanGetById,
-            request.CanGetAll,
+            request.CanCreate,
             request.CanUpdate,
             request.CanDelete,
+            request.CanGivePermission,
             GetCurrentUserId()
         );
         await _mediator.Send(command);
@@ -230,24 +173,30 @@ public class AdminController : ControllerBase
     [HttpPost("user-permissions")]
     public async Task<IActionResult> SetUserPermissions([FromBody] SetUserPermissionsRequest request)
     {
-        if (!IsAdmin())
-        {
-            return StatusCode(403, new ApiResponse<object>(success: false, message: "Access Denied: Only Admin role can perform this operation.", statusCode: 403));
-        }
-
         var command = new SetUserMenuPermissionCommand(
             request.UserId,
             request.MenuId,
             request.CanRead,
-            request.CanWrite,
-            request.CanGetById,
-            request.CanGetAll,
+            request.CanCreate,
             request.CanUpdate,
             request.CanDelete,
+            request.CanGivePermission,
             GetCurrentUserId()
         );
         await _mediator.Send(command);
         return Ok(new ApiResponse<object>(success: true, message: "User menu permission override successfully set."));
+    }
+
+    [HttpPost("user-roles")]
+    public async Task<IActionResult> AssignUserRole([FromBody] AssignUserRoleRequest request)
+    {
+        var command = new AuthService.Application.Admin.Commands.AssignUserRole.AssignUserRoleCommand(request.UserId, request.RoleIds, GetCurrentUserId());
+        var success = await _mediator.Send(command);
+        if (!success)
+        {
+            return NotFound(new ApiResponse<object>(success: false, message: "User or Role not found.", statusCode: 404));
+        }
+        return Ok(new ApiResponse<object>(success: true, message: "Role successfully assigned to user."));
     }
 
     private bool IsAdmin()
@@ -275,26 +224,25 @@ public class AdminController : ControllerBase
 
 public record CreateRoleRequest(string Name);
 public record UpdateRoleRequest(string Name);
-public record CreateMenuRequest(string Name, string Path);
-public record UpdateMenuRequest(string Name, string Path);
+public record CreateMenuRequest(string Name, string Path, string? Icon, string? Description, int Order, Guid? ParentId);
+public record UpdateMenuRequest(string Name, string Path, string? Icon, string? Description, int Order, Guid? ParentId);
 public record UpdateUserRequest(string Username, string Email, string? PhoneNumber);
+public record AssignUserRoleRequest(Guid UserId, List<Guid> RoleIds);
 public record SetRolePermissionsRequest(
     Guid RoleId,
     Guid MenuId,
     bool CanRead,
-    bool CanWrite,
-    bool CanGetById,
-    bool CanGetAll,
+    bool CanCreate,
     bool CanUpdate,
-    bool CanDelete
+    bool CanDelete,
+    bool CanGivePermission
 );
 public record SetUserPermissionsRequest(
     Guid UserId,
     Guid MenuId,
     bool CanRead,
-    bool CanWrite,
-    bool CanGetById,
-    bool CanGetAll,
+    bool CanCreate,
     bool CanUpdate,
-    bool CanDelete
+    bool CanDelete,
+    bool CanGivePermission
 );

@@ -84,7 +84,10 @@ public class LoginCommandHandlerTests : IDisposable
             RoleId = role.Id,
             MenuId = menu.Id,
             CanRead = true,
-            CanWrite = false,
+            CanCreate = false,
+            CanUpdate = false,
+            CanDelete = false,
+            CanGivePermission = false,
             RowStatus = true,
             Status = true
         });

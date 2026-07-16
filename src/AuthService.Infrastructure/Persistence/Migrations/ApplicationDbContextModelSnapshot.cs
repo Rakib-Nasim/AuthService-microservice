@@ -36,10 +36,22 @@ namespace AuthService.Infrastructure.Persistence.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Icon")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("Order")
+                        .HasColumnType("int");
+
+                    b.Property<Guid?>("ParentId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Path")
                         .IsRequired()
@@ -63,6 +75,8 @@ namespace AuthService.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("ParentId");
+
                     b.HasIndex("Path")
                         .IsUnique()
                         .HasFilter("[RowStatus] = 1");
@@ -75,8 +89,61 @@ namespace AuthService.Infrastructure.Persistence.Migrations
                             Id = new Guid("55555555-5555-5555-5555-555555555555"),
                             CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             CreatedBy = "system",
-                            Name = "Orders",
-                            Path = "/orders",
+                            Icon = "pi pi-fw pi-shopping-cart",
+                            Name = "Order Management",
+                            Order = 0,
+                            Path = "/pages/orders",
+                            RowStatus = true,
+                            Status = true
+                        },
+                        new
+                        {
+                            Id = new Guid("148433e0-098c-4525-b8d0-8785273457fc"),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = "system",
+                            Icon = "pi pi-fw pi-cog",
+                            Name = "Admin",
+                            Order = 1,
+                            Path = "/pages/admin",
+                            RowStatus = true,
+                            Status = true
+                        },
+                        new
+                        {
+                            Id = new Guid("66666666-6666-6666-6666-666666666666"),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = "system",
+                            Icon = "pi pi-fw pi-users",
+                            Name = "User Management",
+                            Order = 1,
+                            ParentId = new Guid("148433e0-098c-4525-b8d0-8785273457fc"),
+                            Path = "/pages/admin/users",
+                            RowStatus = true,
+                            Status = true
+                        },
+                        new
+                        {
+                            Id = new Guid("77777777-7777-7777-7777-777777777777"),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = "system",
+                            Icon = "pi pi-fw pi-key",
+                            Name = "Role Management",
+                            Order = 2,
+                            ParentId = new Guid("148433e0-098c-4525-b8d0-8785273457fc"),
+                            Path = "/pages/admin/roles",
+                            RowStatus = true,
+                            Status = true
+                        },
+                        new
+                        {
+                            Id = new Guid("88888888-8888-8888-8888-888888888888"),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = "system",
+                            Icon = "pi pi-fw pi-list",
+                            Name = "Menu Management",
+                            Order = 3,
+                            ParentId = new Guid("148433e0-098c-4525-b8d0-8785273457fc"),
+                            Path = "/pages/admin/menus",
                             RowStatus = true,
                             Status = true
                         });
@@ -153,22 +220,19 @@ namespace AuthService.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("MenuId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<bool>("CanCreate")
+                        .HasColumnType("bit");
+
                     b.Property<bool>("CanDelete")
                         .HasColumnType("bit");
 
-                    b.Property<bool>("CanGetAll")
-                        .HasColumnType("bit");
-
-                    b.Property<bool>("CanGetById")
+                    b.Property<bool>("CanGivePermission")
                         .HasColumnType("bit");
 
                     b.Property<bool>("CanRead")
                         .HasColumnType("bit");
 
                     b.Property<bool>("CanUpdate")
-                        .HasColumnType("bit");
-
-                    b.Property<bool>("CanWrite")
                         .HasColumnType("bit");
 
                     b.Property<DateTime>("CreatedAt")
@@ -205,12 +269,67 @@ namespace AuthService.Infrastructure.Persistence.Migrations
                         {
                             RoleId = new Guid("33333333-3333-3333-3333-333333333333"),
                             MenuId = new Guid("55555555-5555-5555-5555-555555555555"),
+                            CanCreate = true,
                             CanDelete = true,
-                            CanGetAll = true,
-                            CanGetById = true,
+                            CanGivePermission = true,
                             CanRead = true,
                             CanUpdate = true,
-                            CanWrite = true,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = "system",
+                            RowStatus = true,
+                            Status = true
+                        },
+                        new
+                        {
+                            RoleId = new Guid("33333333-3333-3333-3333-333333333333"),
+                            MenuId = new Guid("148433e0-098c-4525-b8d0-8785273457fc"),
+                            CanCreate = true,
+                            CanDelete = true,
+                            CanGivePermission = true,
+                            CanRead = true,
+                            CanUpdate = true,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = "system",
+                            RowStatus = true,
+                            Status = true
+                        },
+                        new
+                        {
+                            RoleId = new Guid("33333333-3333-3333-3333-333333333333"),
+                            MenuId = new Guid("66666666-6666-6666-6666-666666666666"),
+                            CanCreate = true,
+                            CanDelete = true,
+                            CanGivePermission = true,
+                            CanRead = true,
+                            CanUpdate = true,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = "system",
+                            RowStatus = true,
+                            Status = true
+                        },
+                        new
+                        {
+                            RoleId = new Guid("33333333-3333-3333-3333-333333333333"),
+                            MenuId = new Guid("77777777-7777-7777-7777-777777777777"),
+                            CanCreate = true,
+                            CanDelete = true,
+                            CanGivePermission = true,
+                            CanRead = true,
+                            CanUpdate = true,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = "system",
+                            RowStatus = true,
+                            Status = true
+                        },
+                        new
+                        {
+                            RoleId = new Guid("33333333-3333-3333-3333-333333333333"),
+                            MenuId = new Guid("88888888-8888-8888-8888-888888888888"),
+                            CanCreate = true,
+                            CanDelete = true,
+                            CanGivePermission = true,
+                            CanRead = true,
+                            CanUpdate = true,
                             CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             CreatedBy = "system",
                             RowStatus = true,
@@ -220,12 +339,11 @@ namespace AuthService.Infrastructure.Persistence.Migrations
                         {
                             RoleId = new Guid("44444444-4444-4444-4444-444444444444"),
                             MenuId = new Guid("55555555-5555-5555-5555-555555555555"),
+                            CanCreate = false,
                             CanDelete = false,
-                            CanGetAll = true,
-                            CanGetById = true,
+                            CanGivePermission = false,
                             CanRead = true,
                             CanUpdate = false,
-                            CanWrite = false,
                             CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             CreatedBy = "system",
                             RowStatus = true,
@@ -296,7 +414,7 @@ namespace AuthService.Infrastructure.Persistence.Migrations
                             CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             CreatedBy = "system",
                             Email = "admin@demo.com",
-                            PasswordHash = "$2a$11$0V5/M9P5g8/jCj27q5Uv5e4gW2c.vB5Z8Z/p4sA5ZqN6YlD/J0uGu",
+                            PasswordHash = "$2a$11$mws5YBxbWKxfOEx3c8Gy5.SSNRTl0FgwcQLI2nVYwjB4SqlL.kETi",
                             RowStatus = true,
                             Status = true,
                             Username = "admin"
@@ -307,7 +425,7 @@ namespace AuthService.Infrastructure.Persistence.Migrations
                             CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             CreatedBy = "system",
                             Email = "user@demo.com",
-                            PasswordHash = "$2a$11$Z6gM/mIq.tO1iCq7hF39m.wP1j1yZ1oG7CjY5P7Z/pN5YlD/J0uGu",
+                            PasswordHash = "$2a$11$V5NHC4WpziU/.VEWxnAPFuaiRaLpjNPk6vXFEtmvg7Nk9Ex96p2Ne",
                             RowStatus = true,
                             Status = true,
                             Username = "user"
@@ -322,22 +440,19 @@ namespace AuthService.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("MenuId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<bool>("CanCreate")
+                        .HasColumnType("bit");
+
                     b.Property<bool>("CanDelete")
                         .HasColumnType("bit");
 
-                    b.Property<bool>("CanGetAll")
-                        .HasColumnType("bit");
-
-                    b.Property<bool>("CanGetById")
+                    b.Property<bool>("CanGivePermission")
                         .HasColumnType("bit");
 
                     b.Property<bool>("CanRead")
                         .HasColumnType("bit");
 
                     b.Property<bool>("CanUpdate")
-                        .HasColumnType("bit");
-
-                    b.Property<bool>("CanWrite")
                         .HasColumnType("bit");
 
                     b.Property<DateTime>("CreatedAt")
@@ -374,12 +489,11 @@ namespace AuthService.Infrastructure.Persistence.Migrations
                         {
                             UserId = new Guid("22222222-2222-2222-2222-222222222222"),
                             MenuId = new Guid("55555555-5555-5555-5555-555555555555"),
+                            CanCreate = false,
                             CanDelete = false,
-                            CanGetAll = true,
-                            CanGetById = true,
+                            CanGivePermission = false,
                             CanRead = true,
                             CanUpdate = false,
-                            CanWrite = true,
                             CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             CreatedBy = "system",
                             RowStatus = true,
@@ -511,12 +625,22 @@ namespace AuthService.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("AuthService.Domain.Entities.Menu", b =>
+                {
+                    b.HasOne("AuthService.Domain.Entities.Menu", "Parent")
+                        .WithMany("Children")
+                        .HasForeignKey("ParentId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Parent");
+                });
+
             modelBuilder.Entity("AuthService.Domain.Entities.RoleMenuPermission", b =>
                 {
                     b.HasOne("AuthService.Domain.Entities.Menu", "Menu")
-                        .WithMany()
+                        .WithMany("RoleMenuPermissions")
                         .HasForeignKey("MenuId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("AuthService.Domain.Entities.Role", "Role")
@@ -533,9 +657,9 @@ namespace AuthService.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("AuthService.Domain.Entities.UserMenuPermission", b =>
                 {
                     b.HasOne("AuthService.Domain.Entities.Menu", "Menu")
-                        .WithMany()
+                        .WithMany("UserMenuPermissions")
                         .HasForeignKey("MenuId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("AuthService.Domain.Entities.User", "User")
@@ -577,6 +701,15 @@ namespace AuthService.Infrastructure.Persistence.Migrations
                     b.Navigation("Role");
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("AuthService.Domain.Entities.Menu", b =>
+                {
+                    b.Navigation("Children");
+
+                    b.Navigation("RoleMenuPermissions");
+
+                    b.Navigation("UserMenuPermissions");
                 });
 
             modelBuilder.Entity("AuthService.Domain.Entities.Role", b =>

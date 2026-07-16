@@ -23,6 +23,9 @@ public class GetUsersQueryHandler : IRequestHandler<GetUsersQuery, List<UserDto>
     public async Task<List<UserDto>> Handle(GetUsersQuery request, CancellationToken cancellationToken)
     {
         return await _context.Users
+            .Include(u => u.UserRoles)
+                .ThenInclude(ur => ur.Role)
+            .Include(u => u.UserMenuPermissions)
             .Where(u => u.RowStatus != false)
             .OrderBy(u => u.Username)
             .Select(u => new UserDto
@@ -35,7 +38,26 @@ public class GetUsersQueryHandler : IRequestHandler<GetUsersQuery, List<UserDto>
                 CreatedAt = u.CreatedAt,
                 UpdatedBy = u.UpdatedBy,
                 UpdatedAt = u.UpdatedAt,
-                Status = u.Status
+                Status = u.Status,
+                UserRoles = u.UserRoles.Select(ur => new UserRoleDto
+                {
+                    RoleId = ur.RoleId,
+                    Role = ur.Role != null ? new RoleDto
+                    {
+                        Id = ur.Role.Id,
+                        Name = ur.Role.Name
+                    } : null
+                }).ToList(),
+                UserMenuPermissions = u.UserMenuPermissions.Select(ump => new UserMenuPermissionDto
+                {
+                    UserId = ump.UserId,
+                    MenuId = ump.MenuId,
+                    CanRead = ump.CanRead,
+                    CanCreate = ump.CanCreate,
+                    CanUpdate = ump.CanUpdate,
+                    CanDelete = ump.CanDelete,
+                    CanGivePermission = ump.CanGivePermission
+                }).ToList()
             })
             .ToListAsync(cancellationToken);
     }

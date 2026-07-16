@@ -40,8 +40,8 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
         var baseDate = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
 
         // Static pre-generated bcrypt hashes for Admin@123 and User@123
-        var adminPasswordHash = "$2a$11$0V5/M9P5g8/jCj27q5Uv5e4gW2c.vB5Z8Z/p4sA5ZqN6YlD/J0uGu"; // Admin@123
-        var userPasswordHash = "$2a$11$Z6gM/mIq.tO1iCq7hF39m.wP1j1yZ1oG7CjY5P7Z/pN5YlD/J0uGu";  // User@123
+        var adminPasswordHash = "$2a$11$mws5YBxbWKxfOEx3c8Gy5.SSNRTl0FgwcQLI2nVYwjB4SqlL.kETi"; // Admin@123
+        var userPasswordHash = "$2a$11$V5NHC4WpziU/.VEWxnAPFuaiRaLpjNPk6vXFEtmvg7Nk9Ex96p2Ne";  // User@123
 
         modelBuilder.Entity<User>().HasData(
             new User 
@@ -110,16 +110,74 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
             }
         );
 
+        var adminMenuId = new Guid("148433e0-098c-4525-b8d0-8785273457fc");
+        var menusMenuId = new Guid("88888888-8888-8888-8888-888888888888");
+        var usersMenuId = new Guid("66666666-6666-6666-6666-666666666666");
+        var rolesMenuId = new Guid("77777777-7777-7777-7777-777777777777");
+
         modelBuilder.Entity<Menu>().HasData(
             new Menu 
             { 
                 Id = ordersMenuId, 
-                Name = "Orders", 
-                Path = "/orders",
+                Name = "Order Management", 
+                Path = "/pages/orders",
+                Icon = "pi pi-fw pi-shopping-cart",
                 CreatedBy = systemUser,
                 CreatedAt = baseDate,
                 RowStatus = true,
-                Status = true
+                Status = true,
+                Order = 0
+            },
+            new Menu 
+            { 
+                Id = adminMenuId, 
+                Name = "Admin", 
+                Path = "/pages/admin",
+                Icon = "pi pi-fw pi-cog",
+                CreatedBy = systemUser,
+                CreatedAt = baseDate,
+                RowStatus = true,
+                Status = true,
+                Order = 1
+            },
+            new Menu 
+            { 
+                Id = usersMenuId, 
+                Name = "User Management", 
+                Path = "/pages/admin/users",
+                ParentId = adminMenuId,
+                Icon = "pi pi-fw pi-users",
+                CreatedBy = systemUser,
+                CreatedAt = baseDate,
+                RowStatus = true,
+                Status = true,
+                Order = 1
+            },
+            new Menu 
+            { 
+                Id = rolesMenuId, 
+                Name = "Role Management", 
+                Path = "/pages/admin/roles",
+                ParentId = adminMenuId,
+                Icon = "pi pi-fw pi-key",
+                CreatedBy = systemUser,
+                CreatedAt = baseDate,
+                RowStatus = true,
+                Status = true,
+                Order = 2
+            },
+            new Menu 
+            { 
+                Id = menusMenuId, 
+                Name = "Menu Management", 
+                Path = "/pages/admin/menus",
+                ParentId = adminMenuId,
+                Icon = "pi pi-fw pi-list",
+                CreatedBy = systemUser,
+                CreatedAt = baseDate,
+                RowStatus = true,
+                Status = true,
+                Order = 3
             }
         );
 
@@ -129,11 +187,66 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
                 RoleId = adminRoleId,
                 MenuId = ordersMenuId,
                 CanRead = true,
-                CanWrite = true,
-                CanGetById = true,
-                CanGetAll = true,
+                CanCreate = true,
                 CanUpdate = true,
                 CanDelete = true,
+                CanGivePermission = true,
+                CreatedBy = systemUser,
+                CreatedAt = baseDate,
+                RowStatus = true,
+                Status = true
+            },
+            new RoleMenuPermission
+            {
+                RoleId = adminRoleId,
+                MenuId = adminMenuId,
+                CanRead = true,
+                CanCreate = true,
+                CanUpdate = true,
+                CanDelete = true,
+                CanGivePermission = true,
+                CreatedBy = systemUser,
+                CreatedAt = baseDate,
+                RowStatus = true,
+                Status = true
+            },
+            new RoleMenuPermission
+            {
+                RoleId = adminRoleId,
+                MenuId = usersMenuId,
+                CanRead = true,
+                CanCreate = true,
+                CanUpdate = true,
+                CanDelete = true,
+                CanGivePermission = true,
+                CreatedBy = systemUser,
+                CreatedAt = baseDate,
+                RowStatus = true,
+                Status = true
+            },
+            new RoleMenuPermission
+            {
+                RoleId = adminRoleId,
+                MenuId = rolesMenuId,
+                CanRead = true,
+                CanCreate = true,
+                CanUpdate = true,
+                CanDelete = true,
+                CanGivePermission = true,
+                CreatedBy = systemUser,
+                CreatedAt = baseDate,
+                RowStatus = true,
+                Status = true
+            },
+            new RoleMenuPermission
+            {
+                RoleId = adminRoleId,
+                MenuId = menusMenuId,
+                CanRead = true,
+                CanCreate = true,
+                CanUpdate = true,
+                CanDelete = true,
+                CanGivePermission = true,
                 CreatedBy = systemUser,
                 CreatedAt = baseDate,
                 RowStatus = true,
@@ -144,11 +257,10 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
                 RoleId = userRoleId,
                 MenuId = ordersMenuId,
                 CanRead = true,
-                CanWrite = false,
-                CanGetById = true,
-                CanGetAll = true,
+                CanCreate = false,
                 CanUpdate = false,
                 CanDelete = false,
+                CanGivePermission = false,
                 CreatedBy = systemUser,
                 CreatedAt = baseDate,
                 RowStatus = true,
@@ -162,11 +274,10 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
                 UserId = regularUserId,
                 MenuId = ordersMenuId,
                 CanRead = true,
-                CanWrite = true,
-                CanGetById = true,
-                CanGetAll = true,
+                CanCreate = false,
                 CanUpdate = false,
                 CanDelete = false,
+                CanGivePermission = false,
                 CreatedBy = systemUser,
                 CreatedAt = baseDate,
                 RowStatus = true,

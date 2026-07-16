@@ -36,5 +36,10 @@ public class MenuConfiguration : IEntityTypeConfiguration<Menu>
         builder.HasIndex(m => m.Path)
             .IsUnique()
             .HasFilter("[RowStatus] = 1");
+
+        builder.HasOne(m => m.Parent)
+            .WithMany(m => m.Children)
+            .HasForeignKey(m => m.ParentId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }

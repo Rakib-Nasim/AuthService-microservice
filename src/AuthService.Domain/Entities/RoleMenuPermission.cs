@@ -12,9 +12,8 @@ public class RoleMenuPermission : BaseEntity
     public Menu Menu { get; set; } = null!;
 
     public bool CanRead { get; set; }
-    public bool CanWrite { get; set; }
-    public bool CanGetById { get; set; }
-    public bool CanGetAll { get; set; }
+    public bool CanCreate { get; set; }
     public bool CanUpdate { get; set; }
     public bool CanDelete { get; set; }
+    public bool CanGivePermission { get; set; }
 }
